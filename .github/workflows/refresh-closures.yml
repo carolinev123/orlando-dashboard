@@ -1,0 +1,42 @@
+# Every morning, download the City of Orlando's current street closures and publish them.
+# Runs tools/build_closures.py (rules-based, no AI) and commits closures.js only if it changed.
+# If the city's site can't be reached, the run fails, nothing is committed and the last good copy stays live.
+name: Refresh street closures
+
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 10:00 UTC = 5:00 AM Orlando (6:00 AM during daylight saving time)
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-closures
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download current closures
+        run: python3 tools/build_closures.py
+
+      - name: Publish if anything changed
+        run: |
+          if git diff --quiet -- closures.js; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add closures.js
+          git commit -m "Refresh street closures"
+          git push
