@@ -19,7 +19,7 @@ Real (source and date shown on every card):
 Sample (made up, labeled "Sample data" in the UI): trash, potholes, parks, fire response, affordable homes, all four "Life in the neighborhood" cards, every "What neighbors say" result, every "Next step", and check-in results.
 
 ## Rebuild the data
-tools/build_closures.py (run from this folder, standard library only) downloads current closures from the two city sources above and writes closures.js. Re-run it to refresh closures; the page shows the download date. It never requests the contact names, emails or phone numbers the map service holds.
+tools/build_closures.py (run from this folder, standard library only) downloads current closures from the two city sources above and writes closures.js; the page shows the download date. On GitHub, .github/workflows/refresh-closures.yml runs it every morning at 10:00 UTC (5:00 AM Orlando, 6:00 AM in daylight saving time) and commits closures.js when it changes, which republishes the site. To run it by hand, open the repository's Actions tab, choose "Refresh street closures" and select "Run workflow". If the city's site can't be reached, the run fails, GitHub emails the repository owner, and the last good copy stays live. It never requests the contact names, emails or phone numbers the map service holds.
 
 tools/build_data.py takes a folder of raw downloads and writes data.js (needs shapely). The output holds only neighborhood-level figures and street number ranges, no individual records.
 
